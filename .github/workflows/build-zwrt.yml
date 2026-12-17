@@ -12,8 +12,8 @@ on:
         type: boolean
         default: false
   # 如需每周自动同步上游并编译，可取消下面两行注释：
-   schedule:
-     - cron: "0 20 * * 0"
+  # schedule:
+  # - cron: "0 20 * * 0"
 
 permissions:
   contents: write
@@ -63,7 +63,7 @@ jobs:
 
       - name: Apply .config
         env:
-          CONFIG_FILE: ${{ inputs.config_file || 'configs/g7615av5.config' }}
+          CONFIG_FILE: ${{ inputs.config_file || 'configs/sg350h.config' }}
           ALL_KMODS: ${{ inputs.all_kmods || false }}
         run: |
           cp "${CONFIG_FILE}" zwrt/.config
