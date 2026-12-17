@@ -102,5 +102,5 @@ jobs:
           name: "ZWRT ${{ steps.zwrt.outputs.tag }}"
           body: |
             - Source: `fxfall/ZWRT@next` (`${{ steps.zwrt.outputs.sha }}`)
-            - Config: `${{ inputs.config_file || 'configs/g7615av5.config' }}`
+            - Config: `${{ inputs.config_file || 'configs/sg350h.config' }}`
           files: release/*
