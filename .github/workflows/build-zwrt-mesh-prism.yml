@@ -6,7 +6,7 @@ on:
       config_file:
         description: "配置文件路径"
         required: true
-        default: "configs/sg350h-mesh.config"
+        default: "configs/sg350h-mesh-prism.config"
       all_kmods:
         description: "同时编译全部 kmod 模块并打包（适合自建 kmod 源）"
         type: boolean
@@ -63,7 +63,7 @@ jobs:
 
       - name: Apply .config
         env:
-          CONFIG_FILE: ${{ inputs.config_file || 'configs/sg350h-mesh.config' }}
+          CONFIG_FILE: ${{ inputs.config_file || 'configs/sg350h-mesh-prism.config' }}
           ALL_KMODS: ${{ inputs.all_kmods || false }}
         run: |
           cp "${CONFIG_FILE}" zwrt/.config
@@ -102,5 +102,5 @@ jobs:
           name: "ZWRT ${{ steps.zwrt.outputs.tag }}"
           body: |
             - Source: `fxfall/ZWRT@next` (`${{ steps.zwrt.outputs.sha }}`)
-            - Config: `${{ inputs.config_file || 'configs/sg350h-mesh.config' }}`
+            - Config: `${{ inputs.config_file || 'configs/sg350h-mesh-prism.config' }}`
           files: release/*
