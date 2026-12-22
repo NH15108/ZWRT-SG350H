@@ -16,8 +16,8 @@ on:
         type: boolean
         default: false
   # 如需每周自动同步 fxfall/ZWRT 最新代码并发布，取消下面两行注释：
-  # schedule:
-  #   - cron: "0 20 * * 0"
+  schedule:
+     - cron: "0 20 * * 0"
 
 permissions:
   contents: write
@@ -32,10 +32,6 @@ jobs:
       CCACHE_SLOPPINESS: file_macro,locale,time_macros
       # 限制 ccache 容量上限，避免超出 GitHub 仓库免费 10 GB 缓存总额
       CCACHE_MAXSIZE: 4G
-      # 全局兜底配置（解决 schedule 触发时 inputs 为空的问题）
-      CONFIG_FILE: ${{ github.event.inputs.config_file || 'configs/sg350h-iptv.config' }}
-      ENABLE_CCACHE: ${{ github.event.inputs.enable_ccache == 'true' || github.event_name != 'workflow_dispatch' }}
-      ALL_KMODS: ${{ github.event.inputs.all_kmods == 'true' }}
 
     steps:
       - name: Checkout config repo
@@ -71,7 +67,7 @@ jobs:
 
       # 必须在 git clone 之后恢复缓存，否则非空 zwrt/ 目录会导致 git clone 失败
       - name: Restore ccache & dl cache
-        if: ${{ env.ENABLE_CCACHE == 'true' }}
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.enable_ccache }}
         uses: actions/cache@v4
         with:
           path: |
@@ -100,6 +96,10 @@ jobs:
           ./scripts/feeds install -a
 
       - name: Apply .config
+        env:
+          CONFIG_FILE: ${{ inputs.config_file || 'configs/sg350h-iptv.config' }}
+          ENABLE_CCACHE: ${{ github.event_name != 'workflow_dispatch' || inputs.enable_ccache }}
+          ALL_KMODS: ${{ inputs.all_kmods || false }}
         run: |
           cp "${CONFIG_FILE}" zwrt/.config
           if [ "${ENABLE_CCACHE}" = "true" ]; then
@@ -119,6 +119,8 @@ jobs:
 
       - name: Build firmware
         working-directory: zwrt
+        env:
+          ENABLE_CCACHE: ${{ github.event_name != 'workflow_dispatch' || inputs.enable_ccache }}
         run: |
           if [ "${ENABLE_CCACHE}" = "true" ]; then
             CCACHE_DIR="$PWD/.ccache" ccache -z || true
@@ -130,6 +132,8 @@ jobs:
           fi
 
       - name: Collect artifacts
+        env:
+          ALL_KMODS: ${{ inputs.all_kmods || false }}
         run: |
           mkdir -p release
           find zwrt/bin/targets/zte/zx279133 -maxdepth 1 -type f -exec cp -v {} release/ \;
@@ -145,5 +149,5 @@ jobs:
           name: "ZWRT ${{ steps.zwrt.outputs.tag }}"
           body: |
             - Source: `fxfall/ZWRT@next` (`${{ steps.zwrt.outputs.sha }}`)
-            - Config: `${{ env.CONFIG_FILE }}`
+            - Config: `${{ inputs.config_file || 'configs/sg350h-iptv.config' }}`
           files: release/*
